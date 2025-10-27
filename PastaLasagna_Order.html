@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PastaLasagna Order</title>
+<style>
+  body{font-family:Arial,sans-serif; margin:0; padding:20px; background:#fff;}
+  h1{text-align:center; color:#b22222;}
+  .item{display:flex; justify-content:space-between; align-items:center; background:#fafafa; padding:12px; margin:10px 0; border-radius:10px; border:1px solid #eee;}
+  .qty-controls{display:flex; align-items:center; gap:8px;}
+  .qty-btn{width:36px; height:36px; border:none; border-radius:50%; font-size:20px; cursor:pointer; transition:0.15s;}
+  .qty-btn:active{transform:scale(1.2);}
+  .minus{background:#ddd;}
+  .plus{background:#1e9a4f; color:#fff;}
+  .qty-number{min-width:28px; text-align:center; font-weight:600;}
+  #summary-box{margin-top:20px; padding:12px; border:1px solid #eee; border-radius:10px; background:#fafafa; display:none;}
+  #sendBtn{width:100%; padding:14px; background:#b22222; color:#fff; border:none; border-radius:10px; font-size:16px; cursor:pointer; margin-top:12px;}
+  #sendBtn:active{transform:scale(1.05);}
+</style>
+</head>
+<body>
+
+<h1>🍝 PastaLasagna</h1>
+
+<div class="item">
+  <span>1. Beef Lasagna</span>
+  <div class="qty-controls">
+    <button class="qty-btn minus" onclick="updateQty(0,-1)">−</button>
+    <span id="q0" class="qty-number">0</span>
+    <button class="qty-btn plus" onclick="updateQty(0,1)">+</button>
+  </div>
+</div>
+
+<div class="item">
+  <span>2. Chicken Mushroom Fettuccine</span>
+  <div class="qty-controls">
+    <button class="qty-btn minus" onclick="updateQty(1,-1)">−</button>
+    <span id="q1" class="qty-number">0</span>
+    <button class="qty-btn plus" onclick="updateQty(1,1)">+</button>
+  </div>
+</div>
+
+<div class="item">
+  <span>3. Spaghetti Bolognese</span>
+  <div class="qty-controls">
+    <button class="qty-btn minus" onclick="updateQty(2,-1)">−</button>
+    <span id="q2" class="qty-number">0</span>
+    <button class="qty-btn plus" onclick="updateQty(2,1)">+</button>
+  </div>
+</div>
+
+<div class="item">
+  <span>4. Bechamel Beef</span>
+  <div class="qty-controls">
+    <button class="qty-btn minus" onclick="updateQty(3,-1)">−</button>
+    <span id="q3" class="qty-number">0</span>
+    <button class="qty-btn plus" onclick="updateQty(3,1)">+</button>
+  </div>
+</div>
+
+<div class="item">
+  <span>5. Four Cheese Pasta</span>
+  <div class="qty-controls">
+    <button class="qty-btn minus" onclick="updateQty(4,-1)">−</button>
+    <span id="q4" class="qty-number">0</span>
+    <button class="qty-btn plus" onclick="updateQty(4,1)">+</button>
+  </div>
+</div>
+
+<div id="summary-box">
+  <h3>Order Summary</h3>
+  <ul id="summary"></ul>
+</div>
+
+<button id="sendBtn" onclick="sendOrder()">Send Order via WhatsApp</button>
+
+<script>
+const products = ["Beef Lasagna","Chicken Mushroom Fettuccine","Spaghetti Bolognese","Bechamel Beef","Four Cheese Pasta"];
+let qty = [0,0,0,0,0];
+const phone = "96594030533";
+function updateQty(i, delta){
+  qty[i] = Math.max(0, qty[i]+delta);
+  document.getElementById("q"+i).innerText = qty[i];
+  renderSummary();
+}
+function renderSummary(){
+  const ul=document.getElementById("summary");
+  ul.innerHTML="";
+  let hasItems=false;
+  qty.forEach((q,i)=>{if(q>0){hasItems=true;const li=document.createElement("li");li.textContent=products[i]+" x "+q;li.onclick=()=>editQty(i);ul.appendChild(li);}});
+  document.getElementById("summary-box").style.display=hasItems?"block":"none";
+}
+function editQty(i){
+  const n=prompt("Edit quantity for "+products[i],qty[i]);
+  if(n!==null){const num=parseInt(n);if(!isNaN(num)&&num>=0){qty[i]=num;document.getElementById("q"+i).innerText=qty[i];renderSummary();}else{alert("Enter valid number >=0");}}
+}
+function sendOrder(){
+  let lines=[];
+  qty.forEach((q,i)=>{if(q>0)lines.push(products[i]+" x "+q);});
+  if(lines.length===0){alert("Select at least one item");return;}
+  let msg="Hello PastaLasagna! I'd like to order:%0A";
+  lines.forEach(l=>{msg+="• "+encodeURIComponent(l).replace(/%20/g," ")+"%0A";});
+  const url="https://wa.me/"+phone+"?text="+msg;
+  window.open(url,"_blank");
+}
+</script>
+
+</body>
+</html>
